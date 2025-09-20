@@ -1,4 +1,7 @@
+using System;
+using System.Runtime.CompilerServices;
 using UnityEngine;
+using UnityEngine.InputSystem.XR;
 
 public class PlayerController : MonoBehaviour
 {
@@ -10,6 +13,9 @@ public class PlayerController : MonoBehaviour
     private float _turnSpeed = 150f;
     private float _moveInput;
     private float _turnInput;
+
+    private float _gravity = -9.8f;
+    private Vector3 _velocity;
 
     private void Awake()
     {
@@ -42,6 +48,13 @@ public class PlayerController : MonoBehaviour
     {
         MoveCharacter();
         RotateCharacter();
+        ApplyGravity();
+    }
+
+    private void ApplyGravity()
+    {
+        _velocity.y = -2f;
+        _characterController.Move(_velocity * Time.deltaTime);
     }
 
     private void RotateCharacter()
