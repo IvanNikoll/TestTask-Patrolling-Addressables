@@ -2,21 +2,25 @@ using UnityEngine;
 
 public class PlayerController : MonoBehaviour
 {
+    private InputActions _inputActions;
+    private CharacterController _characterController;
+    private Animator _animator;
+
     private float _moveSpeed = 5f;
     private float _turnSpeed = 150f;
     private float _moveInput;
     private float _turnInput;
-
-    private InputActions _inputActions;
-    private CharacterController _characterController;
-    private Animator _animator;
 
     private void Awake()
     {
         _inputActions = new InputActions();
         _characterController = GetComponent<CharacterController>();
         _animator = GetComponent<Animator>();
+        GetControls();
+    }
 
+    private void GetControls()
+    {
         _inputActions.PlayerActions.Move.performed += ctx => _moveInput = ctx.ReadValue<float>();
         _inputActions.PlayerActions.Move.canceled += ctx => _moveInput = 0f;
 
