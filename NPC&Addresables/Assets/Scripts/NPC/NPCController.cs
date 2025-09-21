@@ -1,44 +1,54 @@
 using System;
 using UnityEngine;
+using UnityEngine.AI;
 
 public class NPCController : MonoBehaviour
 {
-    [SerializeField] private Transform[] _waypoints;
     private Animator _animator;
-    private float _moveSpeed = 3f;
-    private float _rotationSpeed = 5f;
-    private float _waitTime = 4f;
+    private NavMeshAgent _agent;
+    private Vector3[] _waypoints;
 
+    private float _waitTime = 4f;
     private int _currentWaypointIndex = 0;
     private float _waitTimer = 0f;
 
     private void Start()
     {
         _animator = GetComponent<Animator>();
+        _agent = GetComponent<NavMeshAgent>();
         if (_waypoints.Length == 0)
             throw new ArgumentNullException(_waypoints.ToString()); 
 
     }
 
-    private void Update()
+    public void InitializeNPC(Vector3[] waypoints)
     {
-        Transform target = Move();
-        CheckWaypointDistance(target);
+        _waypoints = new Vector3[waypoints.Length];
+        for (int i = 0; i < waypoints.Length; i++)
+        {
+            _waypoints[i] = waypoints[i];
+        }
+
     }
 
-    private void CheckWaypointDistance(Transform target)
+    private void Update()
     {
-        float distance = Vector3.Distance(transform.position, target.position);
-        if (distance < 0.2f)
+        if (_waypoints.Length > 0)
+        {
+            CheckWaypointDistance();
+        }
+    }
+
+    private void CheckWaypointDistance()
+    {
+        if (!_agent.pathPending && _agent.remainingDistance < 0.2f)
         {
             _animator.SetBool("IsRunning", false);
+
             if (_waitTimer <= 0f)
             {
-                if (_currentWaypointIndex < _waypoints.Length - 1)
-                {
-                    _currentWaypointIndex++;
-                }
-                else _currentWaypointIndex = 0;
+                _currentWaypointIndex = (_currentWaypointIndex + 1) % _waypoints.Length;
+                _agent.SetDestination(_waypoints[_currentWaypointIndex]);
 
                 _waitTimer = _waitTime;
             }
@@ -47,18 +57,10 @@ public class NPCController : MonoBehaviour
                 _waitTimer -= Time.deltaTime;
             }
         }
-        else _animator.SetBool("IsRunning", true);
+        else
+        {
+            _animator.SetBool("IsRunning", true);
+        }
 
-    }
-
-    private Transform Move()
-    {
-        Transform target = _waypoints[_currentWaypointIndex];
-
-        Vector3 direction = (target.position - transform.position).normalized;
-        Quaternion targetRotation = Quaternion.LookRotation(direction);
-        transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, _rotationSpeed * Time.deltaTime);
-        transform.position = Vector3.MoveTowards(transform.position, target.position, _moveSpeed * Time.deltaTime);
-        return target;
     }
 }
